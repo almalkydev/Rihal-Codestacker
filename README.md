@@ -1,4 +1,8 @@
-﻿# FlowCare API 
+<div align="center">
+<img width="1200" height="475" alt="GHBanner" src="https://cdn.discordapp.com/attachments/858709542539493406/1483275170465579070/rihalcard.png?ex=69b9ff26&is=69b8ada6&hm=b272f52dce2ad16014c91fc80aec7863708a7426b71c6d04a469d3aa0e0b4f5c" />
+</div>
+
+ # FlowCare API 
 
 FlowCare is a backend API for branch-based queue and appointment booking. It is built for the Rihal Codestacker 2026 backend challenge.
 
