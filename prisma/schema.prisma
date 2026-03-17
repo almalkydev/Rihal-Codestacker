@@ -1,0 +1,233 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ───────────────────────────────────────────────────────────
+
+enum Role {
+  ADMIN
+  BRANCH_MANAGER
+  STAFF
+  CUSTOMER
+}
+
+enum AppointmentStatus {
+  BOOKED
+  CHECKED_IN
+  NO_SHOW
+  COMPLETED
+  CANCELLED
+}
+
+enum AuditAction {
+  APPOINTMENT_CREATED
+  APPOINTMENT_RESCHEDULED
+  APPOINTMENT_CANCELLED
+  APPOINTMENT_STATUS_UPDATED
+  SLOT_CREATED
+  SLOT_UPDATED
+  SLOT_DELETED
+  SLOT_HARD_DELETED
+  STAFF_ASSIGNED
+  STAFF_UNASSIGNED
+  CUSTOMER_REGISTERED
+  RETENTION_UPDATED
+}
+
+// ─── Branch ──────────────────────────────────────────────────────────
+
+model Branch {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  address   String?
+  phone     String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  serviceTypes ServiceType[]
+  slots        Slot[]
+  staff        Staff[]
+  managers     User[]        @relation("BranchManagers")
+  appointments Appointment[]
+  auditLogs    AuditLog[]
+
+  @@map("branches")
+}
+
+// ─── ServiceType ─────────────────────────────────────────────────────
+
+model ServiceType {
+  id          String  @id @default(uuid())
+  name        String
+  description String?
+  branchId    String  @map("branch_id")
+
+  branch       Branch             @relation(fields: [branchId], references: [id])
+  slots        Slot[]
+  appointments Appointment[]
+  staffLinks   StaffServiceType[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([branchId, name])
+  @@map("service_types")
+}
+
+// ─── User (all roles) ───────────────────────────────────────────────
+
+model User {
+  id           String  @id @default(uuid())
+  email        String  @unique
+  passwordHash String  @map("password_hash")
+  name         String
+  role         Role    @default(CUSTOMER)
+
+  // For CUSTOMER: ID image path
+  idImagePath String? @map("id_image_path")
+
+  // For BRANCH_MANAGER: which branch they manage
+  managedBranchId String? @map("managed_branch_id")
+  managedBranch   Branch? @relation("BranchManagers", fields: [managedBranchId], references: [id])
+
+  // Staff profile (1:1, nullable)
+  staff Staff?
+
+  // Customer appointments
+  appointments Appointment[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+// ─── Staff ───────────────────────────────────────────────────────────
+
+model Staff {
+  id       String @id @default(uuid())
+  userId   String @unique @map("user_id")
+  branchId String @map("branch_id")
+
+  user         User               @relation(fields: [userId], references: [id])
+  branch       Branch             @relation(fields: [branchId], references: [id])
+  serviceLinks StaffServiceType[]
+  appointments Appointment[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("staff")
+}
+
+// ─── StaffServiceType (many-to-many) ────────────────────────────────
+
+model StaffServiceType {
+  id            String @id @default(uuid())
+  staffId       String @map("staff_id")
+  serviceTypeId String @map("service_type_id")
+
+  staff       Staff       @relation(fields: [staffId], references: [id])
+  serviceType ServiceType @relation(fields: [serviceTypeId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([staffId, serviceTypeId])
+  @@map("staff_service_types")
+}
+
+// ─── Slot ────────────────────────────────────────────────────────────
+
+model Slot {
+  id            String   @id @default(uuid())
+  branchId      String   @map("branch_id")
+  serviceTypeId String   @map("service_type_id")
+  date          DateTime @db.Date
+  startTime     DateTime @map("start_time") @db.Time()
+  endTime       DateTime @map("end_time") @db.Time()
+  isBooked      Boolean  @default(false) @map("is_booked")
+
+  // Soft delete
+  deletedAt DateTime? @map("deleted_at")
+
+  branch      Branch      @relation(fields: [branchId], references: [id])
+  serviceType ServiceType @relation(fields: [serviceTypeId], references: [id])
+  appointment Appointment?
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([branchId, serviceTypeId, date])
+  @@index([deletedAt])
+  @@map("slots")
+}
+
+// ─── Appointment ─────────────────────────────────────────────────────
+
+model Appointment {
+  id            String            @id @default(uuid())
+  customerId    String            @map("customer_id")
+  branchId      String            @map("branch_id")
+  serviceTypeId String            @map("service_type_id")
+  slotId        String?           @unique @map("slot_id")
+  staffId       String?           @map("staff_id")
+  status        AppointmentStatus @default(BOOKED)
+  notes         String?
+
+  // Optional attachment
+  attachmentPath String? @map("attachment_path")
+  attachmentType String? @map("attachment_type")
+
+  customer    User         @relation(fields: [customerId], references: [id])
+  branch      Branch       @relation(fields: [branchId], references: [id])
+  serviceType ServiceType  @relation(fields: [serviceTypeId], references: [id])
+  slot        Slot?        @relation(fields: [slotId], references: [id], onDelete: SetNull)
+  staff       Staff?       @relation(fields: [staffId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([customerId])
+  @@index([branchId])
+  @@index([staffId])
+  @@map("appointments")
+}
+
+// ─── AuditLog ────────────────────────────────────────────────────────
+
+model AuditLog {
+  id             String      @id @default(uuid())
+  action         AuditAction
+  actorId        String      @map("actor_id")
+  actorRole      Role        @map("actor_role")
+  targetEntity   String      @map("target_entity")
+  targetEntityId String      @map("target_entity_id")
+  branchId       String?     @map("branch_id")
+  metadata       Json?
+
+  branch Branch? @relation(fields: [branchId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([branchId])
+  @@index([actorId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+// ─── SystemConfig ────────────────────────────────────────────────────
+
+model SystemConfig {
+  id    String @id @default(uuid())
+  key   String @unique
+  value String
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("system_config")
+}

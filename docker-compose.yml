@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: flowcare-db
+    environment:
+      POSTGRES_USER: flowcare
+      POSTGRES_PASSWORD: flowcare123
+      POSTGRES_DB: flowcare
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U flowcare"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: flowcare-app
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://flowcare:flowcare123@db:5432/flowcare?schema=public
+      BASIC_AUTH_REALM: FlowCare
+      FILE_UPLOAD_PATH: ./uploads
+      MAX_FILE_SIZE_MB: "5"
+      RETENTION_DAYS_DEFAULT: "30"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - uploads:/app/uploads
+
+volumes:
+  pgdata:
+  uploads:

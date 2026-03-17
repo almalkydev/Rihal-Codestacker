@@ -1,0 +1,83 @@
+{
+  "branches": [
+    {
+      "name": "FlowCare Muscat Central",
+      "address": "Al Khuwair, Muscat, Oman",
+      "phone": "+968-22001001"
+    },
+    {
+      "name": "FlowCare Salalah",
+      "address": "Al Saada Street, Salalah, Oman",
+      "phone": "+968-23002002"
+    }
+  ],
+  "serviceTypes": [
+    {
+      "branchName": "FlowCare Muscat Central",
+      "services": [
+        { "name": "General Consultation", "description": "General health and services consultation" },
+        { "name": "Document Verification", "description": "ID and document verification service" },
+        { "name": "Account Services", "description": "Account opening, update, and closure" }
+      ]
+    },
+    {
+      "branchName": "FlowCare Salalah",
+      "services": [
+        { "name": "General Consultation", "description": "General health and services consultation" },
+        { "name": "Permit Processing", "description": "Work and travel permit processing" },
+        { "name": "Customer Support", "description": "General customer support and issue resolution" }
+      ]
+    }
+  ],
+  "admin": {
+    "email": "admin@flowcare.om",
+    "password": "Admin@123",
+    "name": "System Admin"
+  },
+  "managers": [
+    {
+      "email": "manager.muscat@flowcare.om",
+      "password": "Manager@123",
+      "name": "Ahmed Al-Balushi",
+      "branchName": "FlowCare Muscat Central"
+    },
+    {
+      "email": "manager.salalah@flowcare.om",
+      "password": "Manager@123",
+      "name": "Fatima Al-Lawati",
+      "branchName": "FlowCare Salalah"
+    }
+  ],
+  "staff": [
+    {
+      "email": "staff1.muscat@flowcare.om",
+      "password": "Staff@123",
+      "name": "Khalid Al-Habsi",
+      "branchName": "FlowCare Muscat Central",
+      "services": ["General Consultation", "Document Verification"]
+    },
+    {
+      "email": "staff2.muscat@flowcare.om",
+      "password": "Staff@123",
+      "name": "Sara Al-Riyami",
+      "branchName": "FlowCare Muscat Central",
+      "services": ["Account Services", "General Consultation"]
+    },
+    {
+      "email": "staff1.salalah@flowcare.om",
+      "password": "Staff@123",
+      "name": "Yusuf Al-Kindi",
+      "branchName": "FlowCare Salalah",
+      "services": ["General Consultation", "Permit Processing"]
+    },
+    {
+      "email": "staff2.salalah@flowcare.om",
+      "password": "Staff@123",
+      "name": "Maryam Al-Busaidi",
+      "branchName": "FlowCare Salalah",
+      "services": ["Customer Support", "Permit Processing"]
+    }
+  ]
+}
+
+
